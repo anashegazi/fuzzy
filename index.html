@@ -140,10 +140,19 @@
 
     <!-- Status Bar -->
     <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 mb-4 shadow-lg">
-      <div class="flex items-center justify-between mb-2">
-        <div class="text-sm sm:text-base font-bold font-eng text-cyan-400">
-          Card <span id="cur-idx">1</span> <span class="text-slate-500 font-normal">/</span> <span id="tot-idx" class="text-slate-300">75</span>
-          <span id="card-id-badge" class="ml-2 text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">#1</span>
+      <div class="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="text-sm sm:text-base font-bold font-eng text-cyan-400">
+            Card <span id="cur-idx">1</span> <span class="text-slate-500 font-normal">/</span> <span id="tot-idx" class="text-slate-300">75</span>
+            <span id="card-id-badge" class="ml-1.5 text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">#1</span>
+          </div>
+          <!-- Quick Jump by Number in Active Category -->
+          <form onsubmit="event.preventDefault(); jumpByInput();" class="flex items-center gap-1 bg-slate-950/90 border border-slate-700 rounded-xl px-2 py-1 focus-within:border-cyan-500 transition">
+            <label for="jump-input" class="text-[11px] text-slate-400 font-semibold whitespace-nowrap">انتقال لـ:</label>
+            <input id="jump-input" type="text" inputmode="numeric" placeholder="1–75"
+              class="w-16 bg-transparent text-xs font-eng font-bold text-white text-center focus:outline-none placeholder-slate-500"/>
+            <button type="submit" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold transition cursor-pointer">اذهب</button>
+          </form>
         </div>
         <div class="flex items-center gap-2 text-xs font-bold">
           <span class="px-2.5 py-1 rounded-full bg-emerald-950/70 border border-emerald-700/50 text-emerald-300">✓ أتقنت: <span id="mastered-cnt">0</span></span>
@@ -372,6 +381,7 @@
         cardEl.classList.add('hidden');
         document.getElementById('cur-idx').textContent = '0';
         document.getElementById('tot-idx').textContent = '0';
+        document.getElementById('jump-input').placeholder = '0';
         document.getElementById('progress-bar').style.width = '0%';
         document.getElementById('prev-btn').disabled = true;
         document.getElementById('next-btn').disabled = true;
@@ -388,6 +398,7 @@
       document.getElementById('cur-idx').textContent = state.currentPos + 1;
       document.getElementById('tot-idx').textContent = cards.length;
       document.getElementById('card-id-badge').textContent = '#' + c.id;
+      document.getElementById('jump-input').placeholder = `1–${cards.length}`;
       document.getElementById('progress-bar').style.width = (((state.currentPos + 1) / cards.length) * 100) + '%';
 
       // Type badge
@@ -601,7 +612,7 @@
         const shortQ = c.question.replace(/\.{4,}/g, '___').slice(0, 48);
         return `<button onclick="jumpTo(${idx})" class="p-2.5 rounded-xl border text-right transition ${cls}">
           <div class="flex items-center justify-between text-[11px] font-bold mb-1">
-            <span>#${c.id}</span>
+            <span>${idx + 1} <span class="opacity-60 font-normal">(#${c.id})</span></span>
             <span>${c.type === 'complete' ? '✏️' : '📝'}</span>
           </div>
           <div class="ltr-box text-[11px] opacity-85 line-clamp-2">${shortQ}...</div>
@@ -625,6 +636,53 @@
       closeIndexModal();
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpByInput() {
+      const input = document.getElementById('jump-input');
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const flashError = () => {
+        const box = input.parentElement;
+        box.classList.add('border-rose-500');
+        setTimeout(() => box.classList.remove('border-rose-500'), 900);
+      };
+
+      // Support "#id" to jump by global card ID across all cards if needed
+      if (raw.startsWith('#')) {
+        const targetId = parseInt(raw.slice(1), 10);
+        if (!Number.isInteger(targetId) || targetId < 1 || targetId > ALL_CARDS.length) {
+          flashError();
+          return;
+        }
+        let cards = getFilteredCards();
+        let idx = cards.findIndex(c => c.id === targetId);
+        if (idx === -1) {
+          resetFilters();
+          cards = getFilteredCards();
+          idx = cards.findIndex(c => c.id === targetId);
+        }
+        if (idx !== -1) {
+          input.value = '';
+          input.blur();
+          jumpTo(idx);
+        } else {
+          flashError();
+        }
+        return;
+      }
+
+      // Standard number: jump to position (1..cards.length) in the currently active category/filter
+      const num = parseInt(raw, 10);
+      const cards = getFilteredCards();
+      if (!Number.isInteger(num) || num < 1 || num > cards.length) {
+        flashError();
+        return;
+      }
+      input.value = '';
+      input.blur();
+      jumpTo(num - 1);
     }
 
     document.addEventListener('keydown', (e) => {
