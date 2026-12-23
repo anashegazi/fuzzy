@@ -137,6 +137,7 @@
         <button id="f-type-complete" onclick="setTypeFilter('complete')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">✏️ Complete (<span id="cnt-complete">0</span>)</button>
         <button id="f-type-written" onclick="setTypeFilter('written')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">📝 Written (<span id="cnt-written">0</span>)</button>
         <button id="f-type-repeated" onclick="setTypeFilter('repeated')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-amber-300 border border-amber-700/50 hover:bg-slate-700 shrink-0 transition">🔥 المكرر (<span id="cnt-repeated">0</span>)</button>
+        <button id="f-type-unique" onclick="setTypeFilter('unique')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-teal-300 border border-teal-700/50 hover:bg-slate-700 shrink-0 transition">✨ الأسئلة الفريدة (<span id="cnt-unique">0</span>)</button>
         <button id="f-type-traps" onclick="setTypeFilter('traps')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-rose-300 border border-rose-700/50 hover:bg-slate-700 shrink-0 transition">⚠️ تنبيهات الأخطاء (<span id="cnt-traps">0</span>)</button>
         <button id="f-type-review" onclick="setTypeFilter('review')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-violet-300 border border-violet-700/50 hover:bg-slate-700 shrink-0 transition">🔁 للمراجعة (<span id="cnt-review">0</span>)</button>
       </div>
@@ -309,7 +310,7 @@
 
     let state = {
       studyMode: 'test', // 'test' | 'study'
-      typeFilter: 'all', // 'all' | 'complete' | 'written' | 'repeated' | 'traps' | 'review'
+      typeFilter: 'all', // 'all' | 'complete' | 'written' | 'repeated' | 'unique' | 'traps' | 'review'
       topicFilter: 0,    // 0..5
       search: '',
       currentPos: 0,
@@ -355,6 +356,7 @@
           if (state.typeFilter === 'complete' && c.type !== 'complete') return false;
           if (state.typeFilter === 'written' && c.type !== 'written') return false;
           if (state.typeFilter === 'repeated' && c.repeat < 2) return false;
+          if (state.typeFilter === 'unique' && c.repeat !== 1) return false;
           if (state.typeFilter === 'traps' && !isTrapCard(c)) return false;
           if (state.typeFilter === 'review' && state.statusMap[c.id] !== 'review') return false;
           if (q) {
@@ -375,6 +377,7 @@
       document.getElementById('cnt-complete').textContent = ALL_CARDS.filter(c => c.type === 'complete').length;
       document.getElementById('cnt-written').textContent = ALL_CARDS.filter(c => c.type === 'written').length;
       document.getElementById('cnt-repeated').textContent = ALL_CARDS.filter(c => c.repeat >= 2).length;
+      document.getElementById('cnt-unique').textContent = ALL_CARDS.filter(c => c.repeat === 1).length;
       document.getElementById('cnt-traps').textContent = ALL_CARDS.filter(isTrapCard).length;
       document.getElementById('cnt-review').textContent = ALL_CARDS.filter(c => state.statusMap[c.id] === 'review').length;
       document.getElementById('mastered-cnt').textContent = Object.values(state.statusMap).filter(v => v === 'mastered').length;
