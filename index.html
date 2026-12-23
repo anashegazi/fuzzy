@@ -29,7 +29,7 @@
   <style>
     body {
       font-family: 'Cairo', sans-serif;
-      background: radial-gradient(circle at top right, #0f172a 0%, #070b14 60%, #04070d 100%);
+      background: #070b14; background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(14,116,144,.18), transparent);
       color: #f1f5f9;
       -webkit-tap-highlight-color: transparent;
     }
@@ -69,6 +69,22 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-reveal { animation: fadeSlide 0.22s ease-out; }
+    .sec-tab { display:flex; align-items:center; justify-content:center; gap:.6rem; padding:.7rem .75rem; border-radius:.9rem;
+      font-weight:800; font-size:.95rem; color:#94a3b8; transition:all .18s; cursor:pointer; border:1px solid transparent; }
+    .sec-tab:hover { color:#e2e8f0; background:rgba(30,41,59,.6); }
+    .sec-tab.active-theory { color:#fff; background:linear-gradient(135deg,#0e7490,#1d4ed8); border-color:rgba(103,232,249,.35); box-shadow:0 8px 24px -10px rgba(14,165,233,.6); }
+    .sec-tab.active-problems { color:#fff; background:linear-gradient(135deg,#047857,#0f766e); border-color:rgba(110,231,183,.35); box-shadow:0 8px 24px -10px rgba(16,185,129,.6); }
+    .mode-btn { padding:.45rem .8rem; border-radius:.6rem; font-size:.78rem; font-weight:700; color:#94a3b8; transition:all .15s; cursor:pointer; white-space:nowrap; }
+    .mode-btn:hover { color:#fff; }
+    .mode-btn.on { background:#1e293b; color:#fff; box-shadow: inset 0 0 0 1px #334155; }
+    .chip { display:inline-flex; align-items:center; gap:.35rem; padding:.38rem .75rem; border-radius:999px; font-weight:700; white-space:nowrap;
+      background:rgba(15,23,42,.8); color:#cbd5e1; border:1px solid #1e293b; transition:all .15s; flex-shrink:0; cursor:pointer; }
+    .chip b { font-family:'Inter',sans-serif; font-size:.68rem; padding:0 .4rem; border-radius:999px; background:#1e293b; color:#94a3b8; }
+    .chip:hover { border-color:#334155; color:#fff; }
+    .chip.on { background:#0e7490; border-color:#22d3ee; color:#fff; }
+    .chip.on b { background:rgba(255,255,255,.18); color:#fff; }
+    .chip.on-g { background:#047857; border-color:#34d399; color:#fff; }
+    .chip.on-g b { background:rgba(255,255,255,.18); color:#fff; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-white">
@@ -88,7 +104,7 @@
               بنك كروت التحكم المبهم
               <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700/60 font-mono">CCE4128</span>
             </h1>
-            <p class="text-xs text-slate-400 mt-0.5">أسئلة الـ Complete والـ Written والمسائل المحلولة مع الشرح من المحاضرات (1–9)</p>
+            <p class="text-xs text-slate-500 mt-0.5">مراجعة امتحانات د. عرفة · المحاضرات 1–9</p>
           </div>
         </div>
         <button onclick="openIndexModal()" class="md:hidden p-2 rounded-lg bg-slate-800 text-slate-200 border border-slate-700" title="فهرس الكروت">
@@ -104,63 +120,61 @@
           <span>🔄</span> إعادة التقدم
         </button>
         <button onclick="openIndexModal()" class="hidden md:flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition">
-          <span>📑</span> فهرس الكروت (103)
+          <span>📑</span> الفهرس
         </button>
       </div>
     </header>
 
-    <!-- Study Mode Switcher -->
-    <div class="mb-4 p-1.5 bg-slate-900/90 border border-slate-800 rounded-2xl grid grid-cols-2 gap-2 shadow-xl">
-      <button id="mode-test" onclick="setStudyMode('test')" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow cursor-pointer">
-        <span>🎯</span>
-        <span>وضع الاختبار الذاتي (اختبر نفسك ثم اكشف)</span>
+    <!-- Section Tabs: Theory vs Problems -->
+    <nav class="mb-3 grid grid-cols-2 gap-1.5 p-1.5 bg-slate-900/70 border border-slate-800 rounded-2xl">
+      <button id="sec-theory" onclick="setSection('theory')" class="sec-tab">
+        <span class="text-base">📝</span>
+        <span class="flex flex-col items-start leading-tight">
+          <span>الأسئلة النظرية</span>
+          <span class="text-[11px] font-semibold opacity-75 font-eng">Complete &amp; Written · <span id="cnt-theory">0</span></span>
+        </span>
       </button>
-      <button id="mode-study" onclick="setStudyMode('study')" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-700 cursor-pointer">
-        <span>📖</span>
-        <span>وضع الفحص السريع (كل التفاصيل ظاهرة)</span>
+      <button id="sec-problems" onclick="setSection('problems')" class="sec-tab">
+        <span class="text-base">📐</span>
+        <span class="flex flex-col items-start leading-tight">
+          <span>المسائل</span>
+          <span class="text-[11px] font-semibold opacity-75 font-eng">Problems · <span id="cnt-problem">0</span></span>
+        </span>
       </button>
-    </div>
+    </nav>
 
-    <!-- Search & Filters -->
-    <div class="space-y-2.5 mb-4">
-      <div class="relative">
-        <input id="search-input" type="text" oninput="applyFilters()" placeholder="ابحث في الأسئلة أو المحاضرات... (مثلاً: genfis1, ANFIS, stagnation, non-convex, PID, surfc)"
-          class="w-full bg-slate-900/90 border border-slate-700 focus:border-cyan-500 focus:outline-none rounded-xl px-4 py-2.5 pr-10 text-xs sm:text-sm text-white placeholder-slate-500 transition"/>
-        <span class="absolute right-3.5 top-2.5 text-slate-400">🔍</span>
+    <!-- Search + Mode -->
+    <div class="flex flex-col sm:flex-row gap-2 mb-2.5">
+      <div class="relative flex-1">
+        <input id="search-input" type="text" oninput="applyFilters()" placeholder="ابحث... (ANFIS, stagnation, COG, PID)"
+          class="w-full bg-slate-900/80 border border-slate-800 focus:border-cyan-500 focus:outline-none rounded-xl px-4 py-2.5 pr-10 text-sm text-white placeholder-slate-500 transition"/>
+        <span class="absolute right-3.5 top-2.5 text-slate-500">🔍</span>
         <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute left-3 top-2 px-2 py-0.5 text-xs rounded bg-slate-800 text-slate-300 hover:text-white">مسح</button>
       </div>
-
-      <!-- Type & Special Filters -->
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs custom-scroll">
-        <span class="text-slate-400 shrink-0 font-semibold ml-1">النوع:</span>
-        <button id="f-type-all" onclick="setTypeFilter('all')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-cyan-600 text-white shrink-0 transition">الكل (<span id="cnt-all">103</span>)</button>
-        <button id="f-type-complete" onclick="setTypeFilter('complete')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">✏️ Complete (<span id="cnt-complete">0</span>)</button>
-        <button id="f-type-written" onclick="setTypeFilter('written')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">📝 Written (<span id="cnt-written">0</span>)</button>
-        <button id="f-type-problem" onclick="setTypeFilter('problem')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-emerald-300 border border-emerald-700/50 hover:bg-slate-700 shrink-0 transition">📐 المسائل (<span id="cnt-problem">0</span>)</button>
-        <button id="f-type-repeated" onclick="setTypeFilter('repeated')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-amber-300 border border-amber-700/50 hover:bg-slate-700 shrink-0 transition">🔥 المكرر (<span id="cnt-repeated">0</span>)</button>
-        <button id="f-type-unique" onclick="setTypeFilter('unique')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-teal-300 border border-teal-700/50 hover:bg-slate-700 shrink-0 transition">✨ الأسئلة الفريدة (<span id="cnt-unique">0</span>)</button>
-        <button id="f-type-traps" onclick="setTypeFilter('traps')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-rose-300 border border-rose-700/50 hover:bg-slate-700 shrink-0 transition">⚠️ تنبيهات الأخطاء (<span id="cnt-traps">0</span>)</button>
-        <button id="f-type-review" onclick="setTypeFilter('review')" class="type-pill px-3 py-1.5 rounded-full font-bold bg-slate-800 text-violet-300 border border-violet-700/50 hover:bg-slate-700 shrink-0 transition">🔁 للمراجعة (<span id="cnt-review">0</span>)</button>
+      <div class="flex bg-slate-900/80 border border-slate-800 rounded-xl p-1 shrink-0">
+        <button id="mode-test" onclick="setStudyMode('test')" class="mode-btn">🎯 اختبار</button>
+        <button id="mode-study" onclick="setStudyMode('study')" class="mode-btn">📖 مذاكرة</button>
       </div>
+    </div>
 
-      <!-- Problems Sub-Filter (Repeated vs Unique inside Problems tab) -->
-      <div id="problem-subfilters" class="hidden items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-        <span class="text-emerald-300 shrink-0 font-semibold ml-1">تصفية المسائل:</span>
-        <button id="f-prob-all" onclick="setProbRepeat('all')" class="prob-pill px-3 py-1 rounded-full font-bold bg-emerald-600 text-white shrink-0 transition">كل المسائل (<span id="cnt-prob-all">0</span>)</button>
-        <button id="f-prob-repeated" onclick="setProbRepeat('repeated')" class="prob-pill px-3 py-1 rounded-full font-bold bg-slate-800 text-amber-300 border border-amber-700/50 hover:bg-slate-700 shrink-0 transition">🔥 أفكار ومسائل متكررة (<span id="cnt-prob-rep">0</span>)</button>
-        <button id="f-prob-unique" onclick="setProbRepeat('unique')" class="prob-pill px-3 py-1 rounded-full font-bold bg-slate-800 text-teal-300 border border-teal-700/50 hover:bg-slate-700 shrink-0 transition">✨ مسائل فريدة (<span id="cnt-prob-uniq">0</span>)</button>
-      </div>
+    <!-- Theory sub-filters -->
+    <div id="theory-filters" class="flex items-center gap-1.5 overflow-x-auto pb-1 mb-3 text-xs custom-scroll">
+      <button id="f-type-all" onclick="setTypeFilter('all')" class="type-pill chip">الكل <b id="cnt-all">0</b></button>
+      <button id="f-type-complete" onclick="setTypeFilter('complete')" class="type-pill chip">✏️ Complete <b id="cnt-complete">0</b></button>
+      <button id="f-type-written" onclick="setTypeFilter('written')" class="type-pill chip">📝 Written <b id="cnt-written">0</b></button>
+      <span class="w-px h-5 bg-slate-800 shrink-0"></span>
+      <button id="f-type-repeated" onclick="setTypeFilter('repeated')" class="type-pill chip">🔥 المكرر <b id="cnt-repeated">0</b></button>
+      <button id="f-type-unique" onclick="setTypeFilter('unique')" class="type-pill chip">✨ فريدة <b id="cnt-unique">0</b></button>
+      <button id="f-type-traps" onclick="setTypeFilter('traps')" class="type-pill chip">⚠️ فخاخ <b id="cnt-traps">0</b></button>
+      <button id="f-type-review" onclick="setTypeFilter('review')" class="type-pill chip">🔁 للمراجعة <b id="cnt-review">0</b></button>
+    </div>
 
-      <!-- Topic Filters -->
-      <div class="flex flex-wrap items-center gap-1.5 text-xs">
-        <span class="text-slate-400 shrink-0 font-semibold ml-1">المحور:</span>
-        <button id="f-topic-0" onclick="setTopicFilter(0)" class="topic-pill px-3 py-1.5 rounded-lg font-bold bg-slate-700 text-white border border-cyan-500/50 shrink-0 transition">كل المحاور</button>
-        <button id="f-topic-1" onclick="setTopicFilter(1)" class="topic-pill px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 shrink-0 transition">1. الأساسيات (Lec 1–2)</button>
-        <button id="f-topic-2" onclick="setTopicFilter(2)" class="topic-pill px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 shrink-0 transition">2. الهيكل والاستنتاج (Lec 3–6)</button>
-        <button id="f-topic-3" onclick="setTopicFilter(3)" class="topic-pill px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 shrink-0 transition">3. Fuzzy-PID (Lec 3)</button>
-        <button id="f-topic-4" onclick="setTopicFilter(4)" class="topic-pill px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 shrink-0 transition">4. ANFIS و MATLAB (Lec 7)</button>
-        <button id="f-topic-5" onclick="setTopicFilter(5)" class="topic-pill px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 shrink-0 transition">5. التحسين و DE (Lec 8–9)</button>
-      </div>
+    <!-- Problems sub-filters -->
+    <div id="problem-subfilters" class="hidden items-center gap-1.5 overflow-x-auto pb-1 mb-3 text-xs custom-scroll">
+      <button id="f-prob-all" onclick="setProbRepeat('all')" class="prob-pill chip">كل المسائل <b id="cnt-prob-all">0</b></button>
+      <button id="f-prob-repeated" onclick="setProbRepeat('repeated')" class="prob-pill chip">🔥 متكررة <b id="cnt-prob-rep">0</b></button>
+      <button id="f-prob-unique" onclick="setProbRepeat('unique')" class="prob-pill chip">✨ فريدة <b id="cnt-prob-uniq">0</b></button>
+      <button id="f-prob-review" onclick="setProbRepeat('review')" class="prob-pill chip">🔁 للمراجعة <b id="cnt-prob-review">0</b></button>
     </div>
 
     <!-- Status Bar -->
@@ -168,13 +182,13 @@
       <div class="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
         <div class="flex items-center gap-2 flex-wrap">
           <div class="text-sm sm:text-base font-bold font-eng text-cyan-400">
-            Card <span id="cur-idx">1</span> <span class="text-slate-500 font-normal">/</span> <span id="tot-idx" class="text-slate-300">97</span>
+            Card <span id="cur-idx">1</span> <span class="text-slate-500 font-normal">/</span> <span id="tot-idx" class="text-slate-300">0</span>
             <span id="card-id-badge" class="ml-1.5 text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">#1</span>
           </div>
           <!-- Quick Jump by Number in Active Category -->
           <form onsubmit="event.preventDefault(); jumpByInput();" class="flex items-center gap-1 bg-slate-950/90 border border-slate-700 rounded-xl px-2 py-1 focus-within:border-cyan-500 transition">
             <label for="jump-input" class="text-[11px] text-slate-400 font-semibold whitespace-nowrap">انتقال لـ:</label>
-            <input id="jump-input" type="text" inputmode="numeric" placeholder="1–103"
+            <input id="jump-input" type="text" inputmode="numeric" placeholder="#"
               class="w-16 bg-transparent text-xs font-eng font-bold text-white text-center focus:outline-none placeholder-slate-500"/>
             <button type="submit" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold transition cursor-pointer">اذهب</button>
           </form>
@@ -194,7 +208,7 @@
       <div class="text-3xl mb-2">🔎</div>
       <h3 class="text-base font-bold text-white mb-1">لا توجد كروت مطابقة للبحث أو التصفية</h3>
       <p class="text-xs text-slate-400 mb-4">جرّب مسح نص البحث أو اختيار "الكل" من الفلاتر.</p>
-      <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">إظهار كل الكروت (97)</button>
+      <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">إظهار كل الكروت</button>
     </div>
 
     <!-- Active Interactive Card -->
@@ -205,7 +219,7 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="badge-type" class="px-2.5 py-1 rounded-md text-xs font-bold"></span>
             <span id="badge-repeat" class="px-2.5 py-1 rounded-md text-xs font-bold"></span>
-            <span id="badge-topic" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-cyan-300 border border-slate-700"></span>
+            <span id="badge-topic" class="hidden"></span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="badge-lec" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-950/80 text-indigo-300 border border-indigo-700/50 ltr-box"></span>
@@ -319,6 +333,7 @@
 
     let state = {
       studyMode: 'test', // 'test' | 'study'
+      section: 'theory', // 'theory' | 'problems'
       typeFilter: 'all', // 'all' | 'complete' | 'written' | 'problem' | 'repeated' | 'unique' | 'traps' | 'review'
       probRepeat: 'all', // 'all' | 'repeated' | 'unique' (when typeFilter === 'problem')
       topicFilter: 0,    // 0..5
@@ -337,6 +352,7 @@
           const saved = JSON.parse(raw);
           if (saved.statusMap) state.statusMap = saved.statusMap;
           if (saved.studyMode) state.studyMode = saved.studyMode;
+          if (saved.section) state.section = saved.section;
           if (typeof saved.currentPos === 'number') state.currentPos = saved.currentPos;
         }
       } catch (e) {}
@@ -347,6 +363,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           statusMap: state.statusMap,
           studyMode: state.studyMode,
+          section: state.section,
           currentPos: state.currentPos
         }));
       } catch (e) {}
@@ -362,18 +379,20 @@
       return state.orderIds
         .map(id => mapById.get(id))
         .filter(c => {
-          if (state.topicFilter !== 0 && c.topic !== state.topicFilter) return false;
-          if (state.typeFilter === 'complete' && c.type !== 'complete') return false;
-          if (state.typeFilter === 'written' && c.type !== 'written') return false;
-          if (state.typeFilter === 'problem') {
+          if (state.section === 'problems') {
             if (c.type !== 'problem') return false;
             if (state.probRepeat === 'repeated' && c.repeat < 2) return false;
             if (state.probRepeat === 'unique' && c.repeat !== 1) return false;
+            if (state.probRepeat === 'review' && state.statusMap[c.id] !== 'review') return false;
+          } else {
+            if (c.type === 'problem') return false;
+            if (state.typeFilter === 'complete' && c.type !== 'complete') return false;
+            if (state.typeFilter === 'written' && c.type !== 'written') return false;
+            if (state.typeFilter === 'repeated' && c.repeat < 2) return false;
+            if (state.typeFilter === 'unique' && c.repeat !== 1) return false;
+            if (state.typeFilter === 'traps' && !isTrapCard(c)) return false;
+            if (state.typeFilter === 'review' && state.statusMap[c.id] !== 'review') return false;
           }
-          if (state.typeFilter === 'repeated' && c.repeat < 2) return false;
-          if (state.typeFilter === 'unique' && c.repeat !== 1) return false;
-          if (state.typeFilter === 'traps' && !isTrapCard(c)) return false;
-          if (state.typeFilter === 'review' && state.statusMap[c.id] !== 'review') return false;
           if (q) {
             const hay = (
               c.question + ' ' + c.answer + ' ' + c.topicName + ' ' +
@@ -388,24 +407,24 @@
     }
 
     function updateFilterCounts() {
-      document.getElementById('cnt-all').textContent = ALL_CARDS.length;
-      document.getElementById('cnt-complete').textContent = ALL_CARDS.filter(c => c.type === 'complete').length;
-      document.getElementById('cnt-written').textContent = ALL_CARDS.filter(c => c.type === 'written').length;
+      const th = ALL_CARDS.filter(c => c.type !== 'problem');
       const probs = ALL_CARDS.filter(c => c.type === 'problem');
-      document.getElementById('cnt-problem').textContent = probs.length;
-      document.getElementById('cnt-prob-all').textContent = probs.length;
-      document.getElementById('cnt-prob-rep').textContent = probs.filter(c => c.repeat >= 2).length;
-      document.getElementById('cnt-prob-uniq').textContent = probs.filter(c => c.repeat === 1).length;
-      document.getElementById('cnt-repeated').textContent = ALL_CARDS.filter(c => c.repeat >= 2).length;
-      document.getElementById('cnt-unique').textContent = ALL_CARDS.filter(c => c.repeat === 1).length;
-      document.getElementById('cnt-traps').textContent = ALL_CARDS.filter(isTrapCard).length;
-      document.getElementById('cnt-review').textContent = ALL_CARDS.filter(c => state.statusMap[c.id] === 'review').length;
-      document.getElementById('mastered-cnt').textContent = Object.values(state.statusMap).filter(v => v === 'mastered').length;
-      document.getElementById('review-cnt').textContent = Object.values(state.statusMap).filter(v => v === 'review').length;
-    }
-
-    function formatQuestionText(q) {
-      return q.replace(/\.{4,}/g, '<span class="inline-block px-2.5 py-0.5 mx-1 rounded bg-cyan-950/80 border border-dashed border-cyan-400/70 text-cyan-300 font-mono text-sm">..........</span>');
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setT('cnt-theory', th.length);
+      setT('cnt-all', th.length);
+      setT('cnt-complete', th.filter(c => c.type === 'complete').length);
+      setT('cnt-written', th.filter(c => c.type === 'written').length);
+      setT('cnt-repeated', th.filter(c => c.repeat >= 2).length);
+      setT('cnt-unique', th.filter(c => c.repeat === 1).length);
+      setT('cnt-traps', th.filter(isTrapCard).length);
+      setT('cnt-review', th.filter(c => state.statusMap[c.id] === 'review').length);
+      setT('cnt-problem', probs.length);
+      setT('cnt-prob-all', probs.length);
+      setT('cnt-prob-rep', probs.filter(c => c.repeat >= 2).length);
+      setT('cnt-prob-uniq', probs.filter(c => c.repeat === 1).length);
+      setT('cnt-prob-review', probs.filter(c => state.statusMap[c.id] === 'review').length);
+      setT('mastered-cnt', Object.values(state.statusMap).filter(v => v === 'mastered').length);
+      setT('review-cnt', Object.values(state.statusMap).filter(v => v === 'review').length);
     }
 
     function render() {
@@ -533,68 +552,49 @@
 
     function setStudyMode(mode) {
       state.studyMode = mode;
-      document.getElementById('mode-test').className = mode === 'test'
-        ? 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow cursor-pointer'
-        : 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-700 cursor-pointer';
-      document.getElementById('mode-study').className = mode === 'study'
-        ? 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow cursor-pointer'
-        : 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-700 cursor-pointer';
+      document.getElementById('mode-test').classList.toggle('on', mode === 'test');
+      document.getElementById('mode-study').classList.toggle('on', mode === 'study');
+      render();
+    }
+
+    function paintChips() {
+      document.querySelectorAll('.type-pill').forEach(el => el.classList.toggle('on', el.id === 'f-type-' + state.typeFilter));
+      document.querySelectorAll('.prob-pill').forEach(el => el.classList.toggle('on-g', el.id === 'f-prob-' + state.probRepeat));
+      const th = state.section === 'theory';
+      document.getElementById('sec-theory').classList.toggle('active-theory', th);
+      document.getElementById('sec-problems').classList.toggle('active-problems', !th);
+      const tf = document.getElementById('theory-filters');
+      const pf = document.getElementById('problem-subfilters');
+      tf.classList.toggle('hidden', !th); tf.classList.toggle('flex', th);
+      pf.classList.toggle('hidden', th); pf.classList.toggle('flex', !th);
+    }
+
+    function resetCardView() { state.currentPos = 0; state.revealed = false; state.hintOpen = false; }
+
+    function setSection(sec) {
+      state.section = sec;
+      resetCardView();
+      paintChips();
+      saveState();
       render();
     }
 
     function setTypeFilter(t) {
+      if (t === 'problem') { setSection('problems'); return; }
       state.typeFilter = t;
-      state.currentPos = 0;
-      state.revealed = false;
-      state.hintOpen = false;
-      document.querySelectorAll('.type-pill').forEach(el => {
-        el.classList.remove('bg-cyan-600', 'text-white', 'ring-2', 'ring-cyan-400');
-        if (!el.classList.contains('bg-slate-800')) el.classList.add('bg-slate-800');
-      });
-      const active = document.getElementById('f-type-' + t);
-      if (active) {
-        active.classList.remove('bg-slate-800');
-        active.classList.add('bg-cyan-600', 'text-white', 'ring-2', 'ring-cyan-400');
-      }
-      const subEl = document.getElementById('problem-subfilters');
-      if (subEl) {
-        subEl.classList.toggle('hidden', t !== 'problem');
-        subEl.classList.toggle('flex', t === 'problem');
-      }
+      resetCardView();
+      paintChips();
       render();
     }
 
     function setProbRepeat(mode) {
       state.probRepeat = mode;
-      state.currentPos = 0;
-      state.revealed = false;
-      state.hintOpen = false;
-      document.querySelectorAll('.prob-pill').forEach(el => {
-        el.classList.remove('bg-emerald-600', 'text-white', 'ring-2', 'ring-emerald-400');
-        if (!el.classList.contains('bg-slate-800')) el.classList.add('bg-slate-800');
-      });
-      const active = document.getElementById('f-prob-' + mode);
-      if (active) {
-        active.classList.remove('bg-slate-800');
-        active.classList.add('bg-emerald-600', 'text-white', 'ring-2', 'ring-emerald-400');
-      }
+      resetCardView();
+      paintChips();
       render();
     }
 
-    function setTopicFilter(topic) {
-      state.topicFilter = topic;
-      state.currentPos = 0;
-      state.revealed = false;
-      state.hintOpen = false;
-      document.querySelectorAll('.topic-pill').forEach(el => {
-        el.className = 'topic-pill px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 shrink-0 transition';
-      });
-      const active = document.getElementById('f-topic-' + topic);
-      if (active) {
-        active.className = 'topic-pill px-3 py-1.5 rounded-lg font-bold bg-slate-700 text-white border border-cyan-500/70 shrink-0 transition';
-      }
-      render();
-    }
+    function setTopicFilter(topic) { state.topicFilter = 0; render(); }
 
     function applyFilters() {
       const val = document.getElementById('search-input').value;
@@ -615,9 +615,10 @@
       document.getElementById('search-input').value = '';
       state.search = '';
       state.probRepeat = 'all';
-      setProbRepeat('all');
-      setTypeFilter('all');
-      setTopicFilter(0);
+      state.typeFilter = 'all';
+      resetCardView();
+      paintChips();
+      render();
     }
 
     function toggleReveal() {
@@ -697,7 +698,7 @@
         return `<button onclick="jumpTo(${idx})" class="p-2.5 rounded-xl border text-right transition ${cls}">
           <div class="flex items-center justify-between text-[11px] font-bold mb-1">
             <span>${idx + 1} <span class="opacity-60 font-normal">(#${c.id})</span></span>
-            <span>${c.type === 'complete' ? '✏️' : '📝'}</span>
+            <span>${c.type === 'complete' ? '✏️' : (c.type === 'problem' ? '📐' : '📝')}</span>
           </div>
           <div class="ltr-box text-[11px] opacity-85 line-clamp-2">${shortQ}...</div>
         </button>`;
@@ -744,6 +745,10 @@
         let cards = getFilteredCards();
         let idx = cards.findIndex(c => c.id === targetId);
         if (idx === -1) {
+          const targetCard = ALL_CARDS.find(c => c.id === targetId);
+          if (targetCard) {
+            state.section = targetCard.type === 'problem' ? 'problems' : 'theory';
+          }
           resetFilters();
           cards = getFilteredCards();
           idx = cards.findIndex(c => c.id === targetId);
@@ -783,6 +788,7 @@
     });
 
     loadState();
+    paintChips();
     setStudyMode(state.studyMode);
   </script>
 </body>
