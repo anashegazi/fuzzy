@@ -302,14 +302,14 @@
         <i data-lucide="book-open-text" class="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0"></i>
         <span class="flex flex-col items-start text-right leading-tight min-w-0">
           <span class="text-xs sm:text-sm font-bold truncate">الأسئلة النظرية</span>
-          <span class="text-[11px] font-medium opacity-75 font-eng tabular-nums">Complete &amp; Written · <span id="cnt-theory">77</span></span>
+          <span class="text-[11px] font-medium opacity-75 font-eng tabular-nums whitespace-nowrap"><span class="hidden sm:inline">Complete &amp; Written · </span><span id="cnt-theory">77</span><span class="sm:hidden"> كارت</span></span>
         </span>
       </button>
       <button id="sec-problems" onclick="setSection('problems')" class="sec-tab">
         <i data-lucide="calculator" class="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0"></i>
         <span class="flex flex-col items-start text-right leading-tight min-w-0">
           <span class="text-xs sm:text-sm font-bold truncate">المسائل المحلولة</span>
-          <span class="text-[11px] font-medium opacity-75 font-eng tabular-nums">Problems · <span id="cnt-problem">26</span></span>
+          <span class="text-[11px] font-medium opacity-75 font-eng tabular-nums whitespace-nowrap"><span class="hidden sm:inline">Problems · </span><span id="cnt-problem">26</span><span class="sm:hidden"> مسألة</span></span>
         </span>
       </button>
     </nav>
@@ -363,7 +363,7 @@
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
         <div class="relative flex-1">
           <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="search-input" type="text" oninput="applyFilters()" placeholder="ابحث في الأسئلة أو المحاضرات... (ANFIS, stagnation, COG, PID)"
+          <input id="search-input" type="text" oninput="applyFilters()" placeholder="ابحث في الأسئلة... (ANFIS, COG, PID)"
             class="w-full h-10 bg-[#090d18] border border-white/[0.08] focus:border-blue-500/60 focus:outline-none rounded-xl pr-10 pl-14 text-xs sm:text-sm text-white placeholder-slate-500 transition"/>
           <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute left-2 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-semibold rounded-md bg-slate-800 text-slate-300 hover:text-white cursor-pointer">مسح</button>
         </div>
@@ -380,7 +380,7 @@
       </div>
 
       <!-- Theory Sub-Filters -->
-      <div id="theory-filters" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 custom-scroll">
+      <div id="theory-filters" class="flex sm:flex-wrap items-center gap-1.5 overflow-x-auto pb-0.5 custom-scroll">
         <button id="f-type-all" onclick="setTypeFilter('all')" class="type-pill chip">الكل <b id="cnt-all">0</b></button>
         <button id="f-type-complete" onclick="setTypeFilter('complete')" class="type-pill chip">Complete <b id="cnt-complete">0</b></button>
         <button id="f-type-written" onclick="setTypeFilter('written')" class="type-pill chip">Written <b id="cnt-written">0</b></button>
