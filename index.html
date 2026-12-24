@@ -469,7 +469,7 @@
             </div>
             <span id="card-status-pill" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-md"></span>
           </div>
-          <div id="q-text" class="ltr-box text-[16px] sm:text-[18px] font-semibold text-white bg-[#090d18] border border-white/[0.08] rounded-xl p-4 sm:p-6 leading-relaxed overflow-x-auto"></div>
+          <div id="q-text" class="ltr-box text-[16px] sm:text-[18px] font-semibold text-white bg-[#090d18] border border-white/[0.08] rounded-xl p-4 sm:p-6 leading-relaxed overflow-x-auto overflow-y-hidden"></div>
         </section>
 
         <!-- Test Mode Action Bar -->
@@ -504,7 +504,7 @@
               <span>الحل النموذجي</span>
               <span class="text-emerald-300/60 font-eng font-normal text-xs">Model Solution</span>
             </div>
-            <div id="solution-body" class="text-sm leading-relaxed overflow-x-auto"></div>
+            <div id="solution-body" class="text-sm leading-relaxed overflow-x-auto overflow-y-hidden py-0.5"></div>
           </section>
 
           <!-- 4) Complete Lecture Context -->
@@ -516,7 +516,7 @@
               </div>
               <span id="lec-inline-ref" class="text-[11px] font-mono text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-400/20 ltr-box"></span>
             </div>
-            <div id="lecture-body" class="text-sm leading-relaxed text-slate-200 overflow-x-auto"></div>
+            <div id="lecture-body" class="text-sm leading-relaxed text-slate-200 overflow-x-auto overflow-y-hidden py-0.5"></div>
           </section>
         </div>
       </div>
@@ -842,18 +842,27 @@
       document.getElementById('solution-body').innerHTML = c.solutionHtml;
       document.getElementById('lecture-body').innerHTML = c.lectureHtml;
 
-      // Visibility based on studyMode + revealed + hintOpen
-      const showAll = state.studyMode === 'study' || state.revealed;
-      document.getElementById('test-controls').classList.toggle('hidden', state.studyMode === 'study');
-      document.getElementById('sec-breakdown').classList.toggle('hidden', !(showAll || state.hintOpen));
-      document.getElementById('sec-solution').classList.toggle('hidden', !showAll);
-      document.getElementById('sec-lecture').classList.toggle('hidden', !showAll);
+      // Visibility: decouple Hint (#sec-breakdown) from Reveal Solution (#sec-solution + #sec-lecture)
+      const isStudy = state.studyMode === 'study';
+      const showSolution = isStudy || state.revealed;
+      const showHint = isStudy || state.hintOpen;
+      document.getElementById('test-controls').classList.toggle('hidden', isStudy);
+      document.getElementById('sec-breakdown').classList.toggle('hidden', !showHint);
+      document.getElementById('sec-solution').classList.toggle('hidden', !showSolution);
+      document.getElementById('sec-lecture').classList.toggle('hidden', !showSolution);
 
       document.getElementById('reveal-btn-text').textContent = state.revealed
         ? 'إخفاء الحل والشرح'
         : 'إظهار الحل والشرح الكامل';
       const revIcon = document.getElementById('reveal-icon');
       if (revIcon) revIcon.setAttribute('data-lucide', state.revealed ? 'eye-off' : 'eye');
+
+      const hintBtn = document.getElementById('hint-btn');
+      if (hintBtn) {
+        hintBtn.className = state.hintOpen
+          ? 'h-11 px-4 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/55 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer'
+          : 'h-11 px-4 rounded-xl bg-amber-500/10 hover:bg-amber-500/15 text-amber-300 border border-amber-400/25 hover:border-amber-400/40 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer';
+      }
 
       // Mastery buttons state
       document.getElementById('btn-mastered').className = st === 'mastered'
